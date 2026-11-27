@@ -1,49 +1,32 @@
-# Taller de Vision Artificial con OpenCV y C++
+# Sistema de Vision Artificial en C++ con OpenCV
 
-Este repositorio contiene la implementacion de los talleres practicos y proyectos avanzados de Vision Artificial, desarrollados para comprender el procesamiento de imagenes, transformaciones geometricas, calibracion de camaras y seguimiento en tiempo real.
-
----
+Proyecto integrador de talleres y aplicaciones de Visión por Computadora desarrollados en **C++** y **OpenCV**, orientado a la captura de video, calibración de cámara, filtrado espacial, análisis de histogramas, binarización, morfología matemática, segmentación y caracterización de objetos.
 
 ## Entorno de Desarrollo
 * **Lenguaje:** C++
-* **Biblioteca:** OpenCV 5.0 (`opencv_world500.lib`)
-* **IDE:** Visual Studio (Configuracion: Modo Release, Arquitectura x64)
+* **Biblioteca:** OpenCV (`opencv_world500.lib`)
+* **IDE / Plataforma:** Visual Studio (Modo Release, arquitectura x64)
 
----
+## Ramificación (Git)
+* `main`: Rama principal con la versión estable y consolidada para entrega.
+* `develop`: Rama de integración de talleres y módulos en desarrollo.
+* `feature/camara-calibracion`: Captura de video, detección de tablero de ajedrez y calibración óptica.
+* `feature/filtros-histogramas`: Filtros espaciales (caja, mediana, Sobel, Canny) y cálculo/visualización de histogramas.
+* `feature/morfologia-segmentacion`: Binarización, erosión y dilatación morfológica, segmentación y caracterización geométrica.
+* `feature/ui-interaccion`: Menú interactivo y controles dinámicos (`trackbars`) para probar los módulos.
 
-## Proyectos Implementados y Estructura del Codigo
+## Arquitectura del Sistema
+El proyecto se organiza bajo un enfoque **modular por etapas del pipeline de visión artificial**:
 
-### 1. Talleres Principales (Con Evidencia Grafica)
-
-* **`Funcionamiento Camara Taller 1.cpp` (Proyecto 1 - Captura de Video):**
-  Lectura del flujo continuo de la camara web mediante `cv::VideoCapture` para validar la inicializacion del entorno y la visualizacion de fotogramas.
-  ![Evidencia Proyecto 1](proyecto1.jpg.jpg)
-
-* **`Ajedrez Taller2.cpp` (Proyecto 2 - Calibracion y Deteccion de Tablero):**
-  Implementacion de `findChessboardCorners` sobre un patron de tablero de ajedrez para la deteccion de esquinas y caracteristicas, como paso previo a la calibracion optica.
-  ![Evidencia Proyecto 2](proyecto2.jpg.jpg)
-
-* **`Cuatro Filtros Taller 3.cpp` (Proyecto 3 - Filtros Espaciales):**
-  Aplicacion de convolucion espacial en tiempo real desplegando cuatro ventanas simultaneas: imagen original, filtro de caja (Box Filter), filtro de mediana para reduccion de ruido y operador de Sobel para deteccion de bordes.
-  ![Evidencia Proyecto 3](proyecto3.jpg.jpg)
-
-* **`Transformaciones afines Taller 4.cpp` (Proyecto 4 - Transformaciones Afines):**
-  Manipulacion geometrica mediante matrices afines de 2x3 (`warpAffine`), implementando reflexion en espejo, rotacion animada basada en calculo trigonometrico manual y cizallamiento.
-  ![Evidencia Proyecto 4](proyecto4.jpg.jpg)
-
----
-
-### 2. Mini-Proyectos Avanzados
-
-* **`Virtual Painter.cpp`:**
-  Lienzo interactivo basado en segmentacion de color HSV y analisis de contornos para realizar trazos en el aire en tiempo real utilizando un objeto de color especifico.
-
-* **`Document Scanner.cpp`:**
-  Sistema de deteccion de contornos rectangulares y transformacion de perspectiva (`warpPerspective`) para escanear, enderezar y recortar documentos automaticamente.
-
-* **`Plate detector.cpp`:**
-  Algoritmo de filtrado avanzado y analisis de proporciones geometricas para la localizacion y recorte de placas vehiculares en tiempo real.
-
-
-
+```text
+Vision-Artificial-main/
+├── README.md                          # Documentación general, ramas y arquitectura
+├── Funcionamiento Camara Taller 1.cpp # Adquisición de video en tiempo real (VideoCapture)
+├── Ajedrez Taller2.cpp                # Detección de esquinas de tablero y calibración de cámara
+├── Cuatro Filtros Taller 3.cpp        # Filtros espaciales (Original, Caja, Mediana, Sobel)
+├── Transformaciones afines Taller 4.cpp # Transformaciones afines (reflexión, rotación, cizallamiento)
+├── Virtual Painter.cpp                # Segmentación HSV, seguimiento y trazado en vivo
+├── Document Scanner.cpp               # Detección de contornos y rectificación de perspectiva
+├── Plate detector.cpp                 # Filtrado, detección de contornos rectangulares y recorte
+└── proyecto1..4.jpg                   # Evidencias gráficas de ejecución
 
