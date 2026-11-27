@@ -1,0 +1,99 @@
+#include <opencv2/opencv.hpp>
+#include <iostream>
+#include <vector>
+
+using namespace cv;
+using namespace std;
+
+Mat dibujarHistograma(const Mat& grayImg, int width = 512, int height = 300) {
+    int histSize = 256;
+    float range[] = { 0, 256 };
+    const float* histRange = { range };
+    Mat hist;
+    calcHist(&grayImg, 1, 0, Mat(), hist, 1, &histSize, &histRange, true, false);
+    normalize(hist, hist, 0, height, NORM_MINMAX, -1, Mat());
+
+    Mat histImage(height, width, CV_8UC3, Scalar(20, 20, 20));
+    int binW = cvRound((double)width / histSize);
+
+    for (int i = 1; i < histSize; i++) {
+        line(histImage,
+            Point(binW * (i - 1), height - cvRound(hist.at<float>(i - 1))),
+            Point(binW * i, height - cvRound(hist.at<float>(i))),
+            Scalar(0, 220, 255), 2);
+    }
+    return histImage;
+}
+
+void procesarYCaracterizar(const Mat& bgrImg) {
+    Mat gray, binaria, morfologica, salida;
+    cvtColor(bgrImg, gray, COLOR_BGR2GRAY);
+
+    int threshVal = 120;
+    int kernelSize = 5;
+    int iterErosion = 1;
+    int iterDilatacion = 1;
+
+    namedWindow("Controles Procesamiento", WINDOW_AUTOSIZE);
+    createTrackbar("Umbral", "Controles Procesamiento", &threshVal, 255);
+    createTrackbar("Kernel", "Controles Procesamiento", &kernelSize, 21);
+    createTrackbar("Erosion", "Controles Procesamiento", &iterErosion, 10);
+    createTrackbar("Dilatacion", "Controles Procesamiento", &iterDilatacion, 10);
+
+    while (true) {
+        int k = (kernelSize < 3) ? 3 : (kernelSize % 2 == 0 ? kernelSize + 1 : kernelSize);
+        Mat kernel = getStructuringElement(MORPH_RECT, Size(k, k));
+
+        // 1. Umbralizacion y binarizacion
+        threshold(gray, binaria, threshVal, 255, THRESH_BINARY);
+
+        // 2. Morfologia matematica: erosion y dilatacion
+        Mat temp;
+        erode(binaria, temp, kernel, Point(-1, -1), iterErosion);
+        dilate(temp, morfologica, kernel, Point(-1, -1), iterDilatacion);
+
+        // 3. Segmentacion por contornos y caracterizacion
+        salida = bgrImg.clone();
+        vector<vector<Point>> contornos;
+        findContours(morfologica, contornos, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+
+        int objIdx = 0;
+        for (size_t i = 0; i < contornos.size(); i++) {
+            double area = contourArea(contornos[i]);
+            if (area < 500.0) continue; // filtra ruido pequeno
+
+            double perimetro = arcLength(contornos[i], true);
+            Moments m = moments(contornos[i]);
+            Point centro(0, 0);
+            if (m.m00 != 0) {
+                centro.x = static_cast<int>(m.m10 / m.m00);
+                centro.y = static_cast<int>(m.m01 / m.m00);
+            }
+            Rect bbox = boundingRect(contornos[i]);
+
+            objIdx++;
+            rectangle(salida, bbox, Scalar(0, 255, 0), 2);
+            circle(salida, centro, 4, Scalar(0, 0, 255), FILLED);
+            putText(salida, "ID " + to_string(objIdx) + " A:" + to_string((int)area),
+                Point(bbox.x, max(15, bbox.y - 5)), FONT_HERSHEY_SIMPLEX, 0.5, Scalar(255, 255, 0), 1);
+
+            cout << "Objeto #" << objIdx
+                 << " | Area: " << area
+                 << " | Perimetro: " << perimetro
+                 << " | Centroide: (" << centro.x << ", " << centro.y << ")"
+                 << " | BBox: [" << bbox.x << "," << bbox.y << "," << bbox.width << "x" << bbox.height << "]"
+                 << endl;
+        }
+
+        // 4. Histograma
+        Mat histImg = dibujarHistograma(gray);
+
+        imshow("Binarizada", binaria);
+        imshow("Morfologia (Erosion + Dilatacion)", morfologica);
+        imshow("Segmentacion y Caracterizacion", salida);
+        imshow("Histograma (Escala de Grises)", histImg);
+
+        if (waitKey(30) == 'q') break;
+    }
+    destroyAllWindows();
+}
