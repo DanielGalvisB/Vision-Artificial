@@ -1,32 +1,39 @@
-# Sistema de Vision Artificial en C++ con OpenCV
+# Sistema de Visión Artificial e Interfaz Interactiva con OpenCV y C++
 
-Proyecto integrador de talleres y aplicaciones de Visión por Computadora desarrollados en **C++** y **OpenCV**, orientado a la captura de video, calibración de cámara, filtrado espacial, análisis de histogramas, binarización, morfología matemática, segmentación y caracterización de objetos.
+Aplicación de visión por computadora desarrollada en **C++** y **OpenCV** que integra los talleres prácticos y mini-proyectos del curso de Procesamiento de Imágenes dentro de una interfaz gráfica unificada en tiempo real (`UI_VisionArtificial.cpp`).
 
 ## Entorno de Desarrollo
 * **Lenguaje:** C++
-* **Biblioteca:** OpenCV (`opencv_world500.lib`)
-* **IDE / Plataforma:** Visual Studio (Modo Release, arquitectura x64)
+* **Biblioteca:** OpenCV 5.0 (`opencv_world500.lib`)
+* **IDE y Configuración:** Visual Studio (Modo `Release`, arquitectura `x64`)
 
-## Ramificación (Git)
-* `main`: Rama principal con la versión estable y consolidada para entrega.
-* `develop`: Rama de integración de talleres y módulos en desarrollo.
-* `feature/camara-calibracion`: Captura de video, detección de tablero de ajedrez y calibración óptica.
-* `feature/filtros-histogramas`: Filtros espaciales (caja, mediana, Sobel, Canny) y cálculo/visualización de histogramas.
-* `feature/morfologia-segmentacion`: Binarización, erosión y dilatación morfológica, segmentación y caracterización geométrica.
-* `feature/ui-interaccion`: Menú interactivo y controles dinámicos (`trackbars`) para probar los módulos.
+---
+
+## Estrategia de Ramificación (Git)
+
+El repositorio sigue un flujo de ramas organizado por módulos funcionales y etapas de desarrollo:
+* `main`: Rama principal con la versión estable, compilada y lista para entrega final (incluye la UI unificada y documentación completa).
+* `develop`: Rama de integración donde se unifican y prueban los talleres individuales antes de pasar a `main`.
+* `feature/camara-calibracion`: Captura de video (`VideoCapture`), detección de esquinas en tablero de ajedrez (`findChessboardCorners`, `cornerSubPix`), calibración óptica (`calibrateCamera`) y corrección de distorsión (`undistort`).
+* `feature/filtros-histogramas`: Filtros espaciales (caja, mediana, Sobel) y cálculo/ecualización de histogramas (`calcHist`, `equalizeHist`).
+* `feature/morfologia-segmentacion`: Umbralización binaria y de Otsu, morfología matemática (erosión y dilatación), detección de contornos y caracterización geométrica (área, perímetro, centroide y *bounding box*).
+* `feature/ui-interaccion`: Interfaz gráfica interactiva en ventana OpenCV con panel lateral de botones (`setMouseCallback`) y controles deslizantes (`createTrackbar`).
+
+---
 
 ## Arquitectura del Sistema
-El proyecto se organiza bajo un enfoque **modular por etapas del pipeline de visión artificial**:
+
+El proyecto utiliza una **arquitectura modular orientada a flujo de procesamiento (*pipeline*)**, separando los talleres individuales de la interfaz interactiva unificada:
 
 ```text
 Vision-Artificial-main/
-├── README.md                          # Documentación general, ramas y arquitectura
-├── Funcionamiento Camara Taller 1.cpp # Adquisición de video en tiempo real (VideoCapture)
-├── Ajedrez Taller2.cpp                # Detección de esquinas de tablero y calibración de cámara
-├── Cuatro Filtros Taller 3.cpp        # Filtros espaciales (Original, Caja, Mediana, Sobel)
-├── Transformaciones afines Taller 4.cpp # Transformaciones afines (reflexión, rotación, cizallamiento)
-├── Virtual Painter.cpp                # Segmentación HSV, seguimiento y trazado en vivo
-├── Document Scanner.cpp               # Detección de contornos y rectificación de perspectiva
-├── Plate detector.cpp                 # Filtrado, detección de contornos rectangulares y recorte
-└── proyecto1..4.jpg                   # Evidencias gráficas de ejecución
-
+├── README.md                              # Documentación, estrategia de ramas y arquitectura
+├── UI_VisionArtificial.cpp                # Punto de entrada principal: UI gráfica con botones y sliders
+├── Funcionamiento Camara Taller 1.cpp     # Taller 1: Inicialización y captura de video en vivo
+├── Ajedrez Taller2.cpp                    # Taller 2: Detección de esquinas de tablero y calibración
+├── Cuatro Filtros Taller 3.cpp            # Taller 3: Convolución espacial (Caja, Mediana, Sobel)
+├── Transformaciones afines Taller 4.cpp   # Taller 4: Reflexión, rotación y cizallamiento (warpAffine)
+├── Virtual Painter.cpp                    # Aplicación: Segmentación HSV, morfología y dibujo en vivo
+├── Document Scanner.cpp                   # Aplicación: Detección de contornos y perspectiva (warpPerspective)
+├── Plate detector.cpp                     # Aplicación: Localización geométrica y recorte de placas
+└── proyecto1..4.jpg                       # Evidencias gráficas de los talleres
