@@ -5,51 +5,70 @@
 using namespace cv;
 using namespace std;
 
-int main() {
-    VideoCapture cap(0);
-    if (!cap.isOpened()) {
-        cout << "Error: No se pudo conectar a la cámara." << endl;
-        return -1;
+bool calibrarYCorregir(VideoCapture& cap, Size boardSize = Size(7, 5), float squareSize = 25.0f, int numMuestras = 15) {
+    vector<vector<Point3f>> objectPoints;
+    vector<vector<Point2f>> imagePoints;
+
+    vector<Point3f> objp;
+    for (int i = 0; i < boardSize.height; i++) {
+        for (int j = 0; j < boardSize.width; j++) {
+            objp.push_back(Point3f(j * squareSize, i * squareSize, 0.0f));
+        }
     }
 
-    
-    Size patternSize(7, 5);
-    Mat frame, gray;
-    vector<Point2f> corners;
+    Mat frame, gray, undistorted;
+    Size imageSize;
+    int capturadas = 0;
 
-    cout << "Buscando tablero de ajedrez... Presiona 'q' para salir." << endl;
+    cout << "Muestra el tablero y presiona 'c' para capturar (" << numMuestras << " muestras). 'q' para salir." << endl;
 
-    while (true) {
-        cap.read(frame);
+    while (capturadas < numMuestras) {
+        cap >> frame;
         if (frame.empty()) break;
-
-        
+        imageSize = frame.size();
         cvtColor(frame, gray, COLOR_BGR2GRAY);
 
-        bool found = findChessboardCorners(gray, patternSize, corners,
+        vector<Point2f> corners;
+        bool found = findChessboardCorners(gray, boardSize, corners,
             CALIB_CB_ADAPTIVE_THRESH + CALIB_CB_NORMALIZE_IMAGE);
 
-        
+        Mat vis = frame.clone();
         if (found) {
-            cout << "¡Tablero encontrado!" << endl;
-
-        
             cornerSubPix(gray, corners, Size(11, 11), Size(-1, -1),
                 TermCriteria(TermCriteria::EPS + TermCriteria::MAX_ITER, 30, 0.1));
-
-        
-            drawChessboardCorners(frame, patternSize, corners, found);
+            drawChessboardCorners(vis, boardSize, corners, found);
         }
 
-     
-        imshow("Proyecto 2 - Deteccion de Tablero", frame);
-
-        if (waitKey(1) == 'q') {
-            break;
+        imshow("Captura Calibracion", vis);
+        char key = (char)waitKey(10);
+        if (key == 'q') return false;
+        if (key == 'c' && found) {
+            imagePoints.push_back(corners);
+            objectPoints.push_back(objp);
+            capturadas++;
+            cout << "Muestra " << capturadas << "/" << numMuestras << " guardada." << endl;
         }
     }
 
-    cap.release();
-    destroyAllWindows();
-    return 0;
+    if (capturadas < 5) {
+        cout << "Insuficientes muestras para calibrar." << endl;
+        return false;
+    }
+
+    Mat cameraMatrix, distCoeffs;
+    vector<Mat> rvecs, tvecs;
+    double rms = calibrateCamera(objectPoints, imagePoints, imageSize, cameraMatrix, distCoeffs, rvecs, tvecs);
+    cout << "Error RMS de calibracion: " << rms << endl;
+    cout << "Matriz intrinseca:\n" << cameraMatrix << endl;
+    cout << "Coeficientes de distorsion:\n" << distCoeffs << endl;
+
+    while (true) {
+        cap >> frame;
+        if (frame.empty()) break;
+        undistort(frame, undistorted, cameraMatrix, distCoeffs);
+        imshow("Original", frame);
+        imshow("Imagen Corregida (Undistort)", undistorted);
+        if (waitKey(15) == 'q') break;
+    }
+    return true;
 }
